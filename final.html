@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet Encyclopedia — Éditeur Markdown &amp; Diagrammes SVG</title>
+    <style>
+        /* =========================================================
+           VARIABLES DE THÈMES (Clair, Sépia, Sombre)
+           ========================================================= */
+        :root, [data-theme="light"] {
+            --bg-page: #f8f9fa;
+            --bg-content: #ffffff;
+            --bg-subtle: #f8f9fa;
+            --bg-header: #ffffff;
+            --bg-toolbar: #f1f3f5;
+            --bg-editor: #ffffff;
+            --bg-infobox: #f8f9fa;
+            --bg-infobox-header: #eaecf0;
+            --bg-modal-backdrop: rgba(16, 20, 24, 0.55);
+            --text-main: #202122;
+            --text-muted: #54595d;
+            --border-color: #a2a9b1;
+            --border-light: #eaecf0;
+            --link-color: #3366cc;
+            --link-hover: #2a4b8d;
+            --accent-bg: #eaf3ff;
+            --accent-border: #3366cc;
+            --btn-primary-bg: #3366cc;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover: #2a4b8d;
+            --danger-color: #d33;
+            --danger-bg: #fee;
+            --svg-node-bg: #ffffff;
+            --svg-node-stroke: #3366cc;
+            --svg-text: #202122;
+            --svg-muted: #54595d;
+            --svg-line: #a2a9b1;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.22);
+        }
+
+        [data-theme="sepia"] {
+            --bg-page: #f0e6d2;
+            --bg-content: #f8f1e3;
+            --bg-subtle: #efe5d0;
+            --bg-header: #f4ebd9;
+            --bg-toolbar: #e6d8be;
+            --bg-editor: #fcf8ef;
+            --bg-infobox: #efe5d0;
+            --bg-infobox-header: #e2d4b7;
+            --bg-modal-backdrop: rgba(59, 47, 47, 0.55);
+            --text-main: #3b2f2f;
+            --text-muted: #6e5c4f;
+            --border-color: #bfa98e;
+            --border-light: #e0d3bc;
+            --link-color: #1f5a99;
+            --link-hover: #143d6b;
+            --accent-bg: #e8dcc4;
+            --accent-border: #8b5a2b;
+            --btn-primary-bg: #1f5a99;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover: #143d6b;
+            --danger-color: #a92b2b;
+            --danger-bg: #f6e0dc;
+            --svg-node-bg: #fcf8f0;
+            --svg-node-stroke: #8b5a2b;
+            --svg-text: #3b2f2f;
+            --svg-muted: #6e5c4f;
+            --svg-line: #bfa98e;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #101418;
+            --bg-content: #1a1f24;
+            --bg-subtle: #222830;
+            --bg-header: #161b20;
+            --bg-toolbar: #1e242b;
+            --bg-editor: #14181d;
+            --bg-infobox: #20262e;
+            --bg-infobox-header: #2c3540;
+            --bg-modal-backdrop: rgba(0, 0, 0, 0.72);
+            --text-main: #eaecf0;
+            --text-muted: #a2a9b1;
+            --border-color: #444d56;
+            --border-light: #2d343d;
+            --link-color: #6b9eff;
+            --link-hover: #9bbbff;
+            --accent-bg: #1e2d42;
+            --accent-border: #6b9eff;
+            --btn-primary-bg: #3366cc;
+            --btn-primary-text: #ffffff;
+            --btn-primary-hover: #4a7be0;
+            --danger-color: #ff6b6b;
+            --danger-bg: #3a1f22;
+            --svg-node-bg: #262e38;
+            --svg-node-stroke: #6b9eff;
+            --svg-text: #eaecf0;
+            --svg-muted: #a2a9b1;
+            --svg-line: #545d68;
+        }
+
+        /* =========================================================
+           BASE & TYPOGRAPHIE
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: var(--link-hover);
+            text-decoration: underline;
+        }
+
+        button, input, textarea, select {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        /* =========================================================
+           EN-TÊTE FIXE
+           ========================================================= */
+        .app-header {
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 40;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.18rem;
+            font-weight: bold;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .header-center, .header-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .seg-group {
+            display: inline-flex;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            background: var(--bg-subtle);
+        }
+
+        .seg-btn {
+            background: transparent;
+            border: none;
+            border-right: 1px solid var(--border-color);
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .seg-btn:last-child {
+            border-right: none;
+        }
+
+        .seg-btn:hover {
+            background: var(--accent-bg);
+        }
+
+        .seg-btn.active {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            font-weight: 600;
+        }
+
+        .action-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-bg);
+            border-color: var(--accent-border);
+        }
+
+        .action-btn.primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+            font-weight: 600;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--btn-primary-hover);
+        }
+
+        .save-badge {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        /* =========================================================
+           ESPACE DE TRAVAIL PRINCIPAL (SPLIT VIEW)
+           ========================================================= */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .editor-pane {
+            width: 46%;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-editor);
+        }
+
+        /* SÉPARATEUR REDIMENSIONNABLE (SPLIT-RESIZER) */
+        .split-resizer {
+            width: 8px;
+            background: var(--bg-toolbar);
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+            transition: background-color 0.15s ease;
+            touch-action: none;
+        }
+
+        .split-resizer::before {
+            content: "";
+            width: 2px;
+            height: 36px;
+            border-radius: 2px;
+            background: var(--border-color);
+            box-shadow: 0 -8px 0 var(--border-color), 0 8px 0 var(--border-color);
+            opacity: 0.8;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .split-resizer:hover,
+        .split-resizer.dragging {
+            background: var(--accent-bg);
+            border-color: var(--accent-border);
+        }
+
+        .split-resizer:hover::before,
+        .split-resizer.dragging::before {
+            background: var(--accent-border);
+            box-shadow: 0 -8px 0 var(--accent-border), 0 8px 0 var(--accent-border);
+            opacity: 1;
+        }
+
+        body.is-resizing {
+            cursor: col-resize !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+        }
+
+        .preview-pane {
+            flex: 1;
+            min-width: 240px;
+            overflow-y: auto;
+            background: var(--bg-page);
+            padding: 18px 22px;
+        }
+
+        /* Modes d'affichage */
+        .workspace.mode-preview .editor-pane,
+        .workspace.mode-preview .split-resizer {
+            display: none;
+        }
+
+        .workspace.mode-editor .preview-pane,
+        .workspace.mode-editor .split-resizer {
+            display: none;
+        }
+
+        .workspace.mode-editor .editor-pane {
+            width: 100% !important;
+            border-right: none;
+        }
+
+        /* BARRE D'OUTILS MARKDOWN */
+        .md-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            padding: 7px 10px;
+            background: var(--bg-toolbar);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .tb-btn {
+            background: var(--bg-content);
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .tb-btn:hover {
+            background: var(--accent-bg);
+            border-color: var(--accent-border);
+        }
+
+        .tb-btn.diagram-btn {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .tb-btn.diagram-btn:hover {
+            background: var(--btn-primary-hover);
+        }
+
+        .tb-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--border-color);
+            margin: 0 3px;
+        }
+
+        .md-textarea {
+            flex: 1;
+            width: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 16px 18px;
+            background: var(--bg-editor);
+            color: var(--text-main);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .editor-statusbar {
+            background: var(--bg-toolbar);
+            border-top: 1px solid var(--border-light);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           APERÇU ENCYCLOPÉDIQUE (STYLE WIKIPÉDIA)
+           ========================================================= */
+        .wiki-sheet {
+            max-width: 980px;
+            margin: 0 auto;
+            background: var(--bg-content);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 28px 34px;
+            box-shadow: var(--shadow-sm);
+            min-height: calc(100% - 8px);
+        }
+
+        .wiki-tagline {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .wiki-sheet h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2.1rem;
+            font-weight: normal;
+            line-height: 1.2;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .wiki-sheet h2 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.45rem;
+            font-weight: normal;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 4px;
+            margin: 24px 0 12px 0;
+            color: var(--text-main);
+        }
+
+        .wiki-sheet h3 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin: 16px 0 8px 0;
+        }
+
+        .wiki-sheet h4 {
+            font-size: 1rem;
+            font-weight: bold;
+            margin: 12px 0 6px 0;
+        }
+
+        .wiki-sheet p {
+            margin-bottom: 12px;
+        }
+
+        .wiki-sheet ul, .wiki-sheet ol {
+            margin: 0 0 12px 24px;
+        }
+
+        .wiki-sheet li {
+            margin-bottom: 5px;
+        }
+
+        .wiki-sheet blockquote {
+            border-left: 4px solid var(--accent-border);
+            background: var(--accent-bg);
+            padding: 10px 16px;
+            margin: 14px 0;
+            border-radius: 0 4px 4px 0;
+            font-style: italic;
+        }
+
+        .wiki-sheet hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 20px 0;
+        }
+
+        .wiki-sheet code {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 3px;
+            padding: 1px 5px;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 0.88em;
+        }
+
+        /* Sommaire auto-généré */
+        .wiki-toc {
+            display: inline-block;
+            min-width: 220px;
+            max-width: 100%;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 10px 16px;
+            margin: 10px 0 18px 0;
+            font-size: 0.88rem;
+        }
+
+        .wiki-toc-title {
+            font-weight: bold;
+            font-family: Georgia, "Times New Roman", serif;
+            text-align: center;
+            margin-bottom: 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .wiki-toc ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .wiki-toc li {
+            margin-bottom: 3px;
+        }
+
+        .wiki-toc li.toc-lvl-3 {
+            padding-left: 16px;
+            font-size: 0.84rem;
+        }
+
+        /* Infobox flottante */
+        .wiki-infobox {
+            float: right;
+            width: 280px;
+            margin: 0 0 16px 22px;
+            background: var(--bg-infobox);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.84rem;
+            border-collapse: collapse;
+        }
+
+        .wiki-infobox-header {
+            background: var(--bg-infobox-header);
+            text-align: center;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .wiki-infobox-row {
+            display: grid;
+            grid-template-columns: 98px 1fr;
+            gap: 8px;
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .wiki-infobox-row:last-child {
+            border-bottom: none;
+        }
+
+        .wiki-infobox-key {
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        /* Tableaux Markdown */
+        .wiki-table-wrap {
+            overflow-x: auto;
+            margin: 14px 0;
+        }
+
+        table.wiki-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        table.wiki-table th, table.wiki-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.wiki-table th {
+            background: var(--bg-infobox-header);
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        /* =========================================================
+           CARTES DE DIAGRAMMES SVG INTERACTIFS
+           ========================================================= */
+        .diagram-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin: 18px 0;
+            clear: both;
+            position: relative;
+        }
+
+        .diagram-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .diagram-card-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .diagram-edit-btn {
+            background: var(--bg-content);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 3px 9px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            color: var(--link-color);
+            font-weight: 600;
+        }
+
+        .diagram-edit-btn:hover {
+            background: var(--accent-bg);
+            border-color: var(--accent-border);
+        }
+
+        .diagram-svg-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .diagram-svg-wrap svg {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .diagram-node-interactive {
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .diagram-node-interactive:hover {
+            opacity: 0.85;
+        }
+
+        .diagram-tooltip-box {
+            margin-top: 10px;
+            background: var(--bg-content);
+            border: 1px solid var(--accent-border);
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+        }
+
+        .diagram-error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        /* Cartes comparatives */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-top: 6px;
+        }
+
+        .compare-col {
+            background: var(--bg-content);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--link-color);
+            border-radius: 5px;
+            padding: 12px;
+        }
+
+        .compare-col-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-weight: bold;
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .compare-row-item {
+            border-top: 1px solid var(--border-light);
+            padding: 6px 0;
+            font-size: 0.85rem;
+        }
+
+        .compare-row-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+            font-weight: 700;
+            display: block;
+        }
+
+        /* =========================================================
+           MODALE : CRÉATEUR VISUEL DE DIAGRAMMES SVG
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-modal-backdrop);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: var(--bg-content);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 1040px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 12px 18px;
+            background: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .builder-form {
+            padding: 16px;
+            overflow-y: auto;
+            border-right: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+        }
+
+        .builder-preview {
+            padding: 18px;
+            overflow-y: auto;
+            background: var(--bg-page);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .field-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .field-input, .field-select, .field-textarea {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-content);
+            color: var(--text-main);
+            font-size: 0.88rem;
+        }
+
+        .item-card {
+            background: var(--bg-content);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .item-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--link-color);
+        }
+
+        .btn-remove {
+            background: var(--danger-bg);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            border-radius: 3px;
+            padding: 2px 7px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            padding: 12px 18px;
+            background: var(--bg-header);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Toast de notification */
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #202122;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 300;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body {
+                overflow: auto;
+            }
+            .workspace {
+                flex-direction: column;
+                overflow: visible;
+            }
+            .editor-pane {
+                width: 100% !important;
+                min-height: 45vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .split-resizer {
+                display: none !important;
+            }
+            .wiki-infobox {
+                float: none;
+                width: 100%;
+                margin: 0 0 14px 0;
+            }
+            .wiki-sheet {
+                padding: 18px 16px;
+            }
+            .modal-body {
+                grid-template-columns: 1fr;
+                overflow-y: auto;
+            }
+            .builder-form {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE FIXE -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">Internet Encyclopedia</span>
+                <span class="brand-sub">Éditeur Markdown &amp; Diagrammes SVG</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="seg-group" role="group" aria-label="Mode d'affichage">
+                <button type="button" class="seg-btn active" data-mode="split">Split-view</button>
+                <button type="button" class="seg-btn" data-mode="preview">Aperçu seul</button>
+                <button type="button" class="seg-btn" data-mode="editor">Markdown seul</button>
+            </div>
+
+            <div class="seg-group" role="group" aria-label="Thème visuel">
+                <button type="button" class="seg-btn active" data-theme-btn="light">Clair</button>
+                <button type="button" class="seg-btn" data-theme-btn="sepia">Sépia</button>
+                <button type="button" class="seg-btn" data-theme-btn="dark">Sombre</button>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span id="saveStatus" class="save-badge">Sauvegardé</span>
+            <button type="button" id="btnNewArticle" class="action-btn">Nouvel article</button>
+            <button type="button" id="btnLoadDemo" class="action-btn">Guide des diagrammes</button>
+            <button type="button" id="btnImportFile" class="action-btn">Importer</button>
+            <input type="file" id="importFileInput" accept=".html,.htm,.md,.txt" style="display:none">
+            <button type="button" id="btnExportMd" class="action-btn">Exporter .md</button>
+            <button type="button" id="btnExportHtml" class="action-btn primary">Exporter .html</button>
+        </div>
+    </header>
+
+    <!-- ESPACE DE TRAVAIL -->
+    <main id="workspace" class="workspace mode-split">
+        <!-- PANNEAU GAUCHE : ÉDITEUR MARKDOWN -->
+        <section id="editorPane" class="editor-pane" aria-label="Éditeur Markdown">
+            <div class="md-toolbar">
+                <button type="button" class="tb-btn" data-md="h2" title="Titre de niveau 2">H2</button>
+                <button type="button" class="tb-btn" data-md="h3" title="Titre de niveau 3">H3</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-md="bold" title="Gras"><strong>G</strong></button>
+                <button type="button" class="tb-btn" data-md="italic" title="Italique"><em>I</em></button>
+                <button type="button" class="tb-btn" data-md="quote" title="Citation">❝</button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb-btn" data-md="ul" title="Liste à puces">• Liste</button>
+                <button type="button" class="tb-btn" data-md="ol" title="Liste numérotée">1. Liste</button>
+                <button type="button" class="tb-btn" data-md="link" title="Lien">Lien</button>
+                <button type="button" class="tb-btn" data-md="table" title="Tableau">Tableau</button>
+                <button type="button" class="tb-btn" data-md="infobox" title="Infobox Wikipédia">Infobox</button>
+                <button type="button" id="btnOpenDiagram" class="tb-btn diagram-btn">+ Insérer un diagramme</button>
+            </div>
+            <textarea id="mdInput" class="md-textarea" spellcheck="true" placeholder="Rédigez votre article encyclopédique en Markdown ici..."></textarea>
+            <div class="editor-statusbar">
+                <span id="wordCount">0 mots</span>
+                <span>Astuce : utilisez <code>:::infobox</code> pour une fiche latérale et <code>```diagram</code> pour un schéma SVG.</span>
+            </div>
+        </section>
+
+        <!-- SÉPARATEUR REDIMENSIONNABLE -->
+        <div id="split-resizer" class="split-resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionner l'éditeur et l'aperçu" title="Glisser pour redimensionner"></div>
+
+        <!-- PANNEAU DROIT : APERÇU ENCYCLOPÉDIQUE -->
+        <section class="preview-pane" aria-label="Aperçu de l'article">
+            <article id="previewSheet" class="wiki-sheet"></article>
+        </section>
+    </main>
+
+    <!-- MODALE : CRÉATEUR VISUEL DE DIAGRAMMES SVG -->
+    <div id="diagramModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Créateur visuel de diagramme SVG</h2>
+                <button type="button" id="btnCloseModal" class="modal-close">✕ Fermer</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="builder-form">
+                    <div class="field-group">
+                        <label class="field-label" for="diagType">Type de diagramme</label>
+                        <select id="diagType" class="field-select">
+                            <option value="timeline">Frise chronologique interactive</option>
+                            <option value="flow">Schéma de flux / Séparation des pouvoirs</option>
+                            <option value="compare">Tableau comparatif visuel en cartes</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="diagTitle">Titre du diagramme</label>
+                        <input type="text" id="diagTitle" class="field-input" placeholder="Ex : Grandes étapes de la démocratie">
+                    </div>
+
+                    <div id="diagFieldsContainer"></div>
+
+                    <button type="button" id="btnAddDiagItem" class="action-btn" style="width:100%; justify-content:center; margin-top:6px;">
+                        + Ajouter un élément
+                    </button>
+                </div>
+
+                <div class="builder-preview">
+                    <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">
+                        Aperçu en direct
+                    </div>
+                    <div id="diagLivePreview"></div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btnCancelDiag" class="action-btn">Annuler</button>
+                <button type="button" id="btnSaveDiag" class="action-btn primary">Insérer dans l'article</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_KEY = "internet_encyclopedia_md_v2_guide";
+            var THEME_KEY = "internet_encyclopedia_theme_v1";
+            var SPLIT_KEY = "internet_encyclopedia_split_ratio_v1";
+            /* =========================================================
+               ARTICLE PAR DÉFAUT : GUIDE DU SYSTÈME DE DIAGRAMMES
+               ========================================================= */
+            var DEMO_MARKDOWN = `# Guide du système de diagrammes
+
+:::infobox
+Titre | Internet Encyclopedia
+Syntaxe | Markdown + blocs diagram
+Types de diagrammes | 3 (Frise chronologique, Schéma de flux, Comparatif)
+Rendu | SVG vectoriel interactif
+Sauvegarde | Automatique (localStorage)
+Export | .html autonome et .md
+:::
+
+Bienvenue dans **Internet Encyclopedia**. Cet éditeur vous permet de rédiger des articles encyclopédiques au format **Markdown** et d'y intégrer facilement des **diagrammes explicatifs interactifs en SVG**, sans écrire une seule ligne de code graphique.
+
+> **Bon à savoir :** Tous les diagrammes visibles ci-dessous sont de **vrais schémas interactifs**. Cliquez sur leurs étapes pour afficher les détails, ou cliquez sur leur bouton **✎ Modifier** pour ouvrir l'éditeur visuel.
+
+## Vue d'ensemble
+
+L'application fonctionne en **split-view** (écran partagé) :
+- À **gauche**, vous rédigez votre texte en Markdown à l'aide de la barre d'outils.
+- À **droite**, l'aperçu encyclopédique se met à jour instantanément avec le sommaire automatique, l'Infobox latérale et les diagrammes vectoriels SVG.
+
+Vous pouvez à tout moment changer de mode d'affichage en haut de l'écran (**Split-view**, **Aperçu seul**, **Markdown seul**) ainsi que de thème visuel (**Clair**, **Sépia**, **Sombre**).
+
+---
+
+## Comment créer ou modifier un diagramme
+
+Il existe deux manières très simples de manipuler les schémas dans vos articles :
+
+1. **Créer un nouveau diagramme :** cliquez sur le bouton bleu **+ Insérer un diagramme** dans la barre d'outils de l'éditeur.
+2. **Modifier un diagramme existant :** survolez n'importe quel diagramme dans l'aperçu de droite et cliquez sur le bouton **✎ Modifier** en haut à droite de sa carte.
+
+La frise chronologique ci-dessous illustre les **4 étapes** de création d'un schéma :
+
+\`\`\`diagram
+{
+  "type": "timeline",
+  "title": "Les 4 étapes pour créer un diagramme",
+  "items": [
+    {
+      "label": "Étape 1",
+      "title": "Ouvrir le studio",
+      "desc": "Cliquez sur « + Insérer un diagramme » dans la barre d'outils Markdown ou sur « ✎ Modifier » sur un schéma existant."
+    },
+    {
+      "label": "Étape 2",
+      "title": "Choisir le type",
+      "desc": "Sélectionnez le modèle adapté à votre explication : Frise chronologique, Schéma de flux ou Tableau comparatif en cartes."
+    },
+    {
+      "label": "Étape 3",
+      "title": "Remplir les champs",
+      "desc": "Ajoutez, modifiez ou supprimez des éléments via le formulaire. L'aperçu vectoriel SVG se met à jour en temps réel."
+    },
+    {
+      "label": "Étape 4",
+      "title": "Insérer & Exporter",
+      "desc": "Validez pour insérer le bloc dans votre Markdown, puis exportez l'article complet en .html autonome ou en .md."
+    }
+  ]
+}
+\`\`\`
+
+---
+
+## Les 3 types de diagrammes disponibles
+
+### 1. Le schéma de flux (\`flow\`)
+
+Idéal pour représenter un **processus**, un **pipeline** ou une **séparation des pouvoirs**. Chaque bloc est relié au suivant par une flèche vectorielle et peut afficher une description au clic.
+
+\`\`\`diagram
+{
+  "type": "flow",
+  "title": "Comment le moteur de rendu traite un diagramme",
+  "items": [
+    {
+      "title": "Markdown",
+      "subtitle": "Bloc diagram",
+      "desc": "Le diagramme est stocké directement dans votre texte sous forme de bloc JSON lisible."
+    },
+    {
+      "title": "Analyseur",
+      "subtitle": "Parseur JS interne",
+      "desc": "L'analyseur extrait les données JSON sans aucune dépendance externe et vérifie leur validité."
+    },
+    {
+      "title": "Rendu SVG",
+      "subtitle": "Vectoriel interactif",
+      "desc": "Le navigateur génère automatiquement les formes SVG, flèches et zones cliquables adaptées au thème."
+    },
+    {
+      "title": "Export",
+      "subtitle": ".html ou .md",
+      "desc": "Votre page peut être téléchargée en un fichier HTML unique et autonome ou en source Markdown."
+    }
+  ]
+}
+\`\`\`
+
+### 2. Le tableau comparatif en cartes (\`compare\`)
+
+Parfait pour comparer plusieurs **modèles**, **concepts**, **théories** ou **types de diagrammes** côte à côte de façon claire et responsive.
+
+\`\`\`diagram
+{
+  "type": "compare",
+  "title": "Comparatif des 3 types de diagrammes",
+  "items": [
+    {
+      "title": "Frise chronologique (timeline)",
+      "principe": "Axe horizontal ponctué de dates ou d'étapes ordonnées.",
+      "forces": "Très lisible pour l'histoire, les évolutions ou les tutoriels étape par étape.",
+      "limites": "Idéal entre 3 et 6 étapes pour garder une lecture fluide."
+    },
+    {
+      "title": "Schéma de flux (flow)",
+      "principe": "Boîtes reliées par des flèches directionnelles.",
+      "forces": "Met en évidence les relations, causes, effets et institutions.",
+      "limites": "Linéaire (de gauche à droite) pour une compatibilité mobile maximale."
+    },
+    {
+      "title": "Cartes comparatives (compare)",
+      "principe": "Colonnes structurées avec Principe, Atouts et Limites.",
+      "forces": "S'adapte automatiquement en grille sur ordinateur et téléphone.",
+      "limites": "Statique (affichage direct sans clic nécessaire)."
+    }
+  ]
+}
+\`\`\`
+
+---
+
+## Syntaxe interne des blocs diagram
+
+Si vous préférez copier-coller ou modifier un diagramme à la main, chaque schéma est simplement stocké dans votre article Markdown entre trois accents graves suivis du mot \`diagram\`. Son contenu est un objet **JSON** très simple :
+
+- \`type\` : \`"timeline"\`, \`"flow"\` ou \`"compare"\`.
+- \`title\` : le titre affiché au-dessus de la carte.
+- \`items\` : la liste des éléments (chaque objet contient \`label\`, \`title\`, \`subtitle\`, \`desc\`, etc. selon le type).
+
+Exemple minimal de structure :
+
+- \`{ "type": "timeline", "title": "Mon titre", "items": [ { "label": "2026", "title": "Étape", "desc": "Détail" } ] }\`
+
+> **Astuce :** En cas d'erreur de virgule ou de guillemet dans un JSON édité manuellement, un encadré rouge vous indiquera précisément le problème sans jamais bloquer le reste de la page.
+
+---
+
+## Raccourcis Markdown et export
+
+Voici les principaux éléments mis en forme automatiquement par **Internet Encyclopedia** :
+
+| Syntaxe | Résultat |
+| --- | --- |
+| \`# Titre\` | Titre principal de l'article + génération du sommaire |
+| \`## Section\` / \`### Sous-section\` | Titres de sections ajoutés automatiquement au sommaire |
+| \`**gras**\` / \`*italique*\` | Mise en valeur du texte |
+| \`> Citation\` | Encadré de citation ou idée clé |
+| \`:::infobox ... :::\` | Fiche récapitulative flottante à droite |
+| \`- élément\` / \`1. élément\` | Listes à puces ou numérotées |
+
+### Sauvegarde et exportation
+
+- **Sauvegarde automatique :** vos modifications sont enregistrées en continu dans le navigateur (\`localStorage\`).
+- **Exporter .md :** télécharge le texte brut Markdown de votre article (incluant tous vos blocs de diagrammes).
+- **Exporter .html :** génère une **page web unique, complète et autonome** avec le style encyclopédique et les diagrammes SVG interactifs intégrés.
+`;
+
+            /* =========================================================
+               ÉTAT DE L'APPLICATION
+               ========================================================= */
+            var state = {
+                markdown: DEMO_MARKDOWN,
+                mode: "split",
+                theme: "light",
+                diagrams: [],           // Liste des objets JSON de diagrammes extraits du rendu courant
+                editingDiagramIndex: -1, // -1 = insertion, >= 0 = édition d'un bloc existant
+                draftDiagram: null       // Objet diagramme en cours d'édition dans la modale
+            };
+
+            /* Références DOM */
+            var mdInput = document.getElementById("mdInput");
+            var previewSheet = document.getElementById("previewSheet");
+            var workspace = document.getElementById("workspace");
+            var editorPane = document.getElementById("editorPane");
+            var splitResizer = document.getElementById("split-resizer");
+            var importFileInput = document.getElementById("importFileInput");
+            var wordCountEl = document.getElementById("wordCount");
+            var saveStatusEl = document.getElementById("saveStatus");
+            var toastEl = document.getElementById("toast");
+
+            var modal = document.getElementById("diagramModal");
+            var diagTypeEl = document.getElementById("diagType");
+            var diagTitleEl = document.getElementById("diagTitle");
+            var diagFieldsContainer = document.getElementById("diagFieldsContainer");
+            var diagLivePreview = document.getElementById("diagLivePreview");
+            var btnSaveDiag = document.getElementById("btnSaveDiag");
+
+            /* =========================================================
+               UTILITAIRES
+               ========================================================= */
+            function escapeHtml(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function slugify(text) {
+                return String(text)
+                    .toLowerCase()
+                    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, "") || "section";
+            }
+
+            var toastTimer = null;
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toastEl.classList.remove("show");
+                }, 2200);
+            }
+
+            function saveToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, state.markdown);
+                    saveStatusEl.textContent = "Sauvegardé";
+                } catch (e) {
+                    saveStatusEl.textContent = "Non sauvegardé";
+                }
+            }
+
+            function updateWordCount() {
+                var words = state.markdown.trim().split(/\s+/).filter(Boolean).length;
+                wordCountEl.textContent = words + (words > 1 ? " mots" : " mot");
+            }
+
+            /* =========================================================
+               RENDU DES DIAGRAMMES SVG (INTERACTIFS & AUTONOMES)
+               ========================================================= */
+            function renderDiagramCardHtml(data, index, forExport) {
+                var title = escapeHtml(data.title || "Diagramme explicatif");
+                var items = Array.isArray(data.items) ? data.items : [];
+                var type = data.type || "timeline";
+                var bodyHtml = "";
+                var detailText = "";
+
+                if (type === "timeline") {
+                    var count = Math.max(items.length, 1);
+                    var spacing = Math.max(150, Math.min(200, Math.floor(720 / count)));
+                    var svgW = Math.max(520, count * spacing + 80);
+                    var startX = Math.floor((svgW - (count - 1) * spacing) / 2);
+
+                    var nodesSvg = "";
+                    for (var i = 0; i < items.length; i++) {
+                        var it = items[i];
+                        var cx = startX + i * spacing;
+                        var label = escapeHtml(it.label || "");
+                        var itTitle = escapeHtml(it.title || "");
+                        var desc = escapeHtml(it.desc || "");
+                        nodesSvg +=
+                            '<g class="diagram-node-interactive" data-diag="' + index + '" data-item="' + i + '" data-title="' + itTitle + '" data-label="' + label + '" data-desc="' + desc + '">' +
+                            '<circle cx="' + cx + '" cy="66" r="14" fill="var(--link-color)" stroke="var(--bg-content)" stroke-width="3"/>' +
+                            '<text x="' + cx + '" y="38" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--svg-text)">' + label + '</text>' +
+                            '<text x="' + cx + '" y="102" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--svg-text)">' + itTitle + '</text>' +
+                            '</g>';
+                    }
+
+                    bodyHtml =
+                        '<div class="diagram-svg-wrap">' +
+                        '<svg viewBox="0 0 ' + svgW + ' 130" width="' + svgW + '" height="130" role="img" aria-label="' + title + '">' +
+                        '<line x1="40" y1="66" x2="' + (svgW - 40) + '" y2="66" stroke="var(--svg-line)" stroke-width="4" stroke-linecap="round"/>' +
+                        nodesSvg +
+                        '</svg></div>';
+
+                    if (items.length > 0) {
+                        detailText = '<strong>' + escapeHtml(items[0].label || "") + (items[0].title ? " — " + escapeHtml(items[0].title) : "") + ' :</strong> ' + escapeHtml(items[0].desc || "Cliquez sur une étape pour afficher les détails.");
+                    }
+                } else if (type === "flow") {
+                    var fCount = Math.max(items.length, 1);
+                    var boxW = 200;
+                    var gap = 46;
+                    var fSvgW = Math.max(520, fCount * boxW + (fCount - 1) * gap + 40);
+                    var fStartX = Math.floor((fSvgW - (fCount * boxW + (fCount - 1) * gap)) / 2);
+
+                    var flowSvg =
+                        '<defs><marker id="arr-' + index + '" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">' +
+                        '<path d="M0,0 L8,4 L0,8 Z" fill="var(--link-color)"/></marker></defs>';
+
+                    for (var j = 0; j < items.length; j++) {
+                        var fi = items[j];
+                        var bx = fStartX + j * (boxW + gap);
+                        var fTitle = escapeHtml(fi.title || "");
+                        var fSub = escapeHtml(fi.subtitle || "");
+                        var fDesc = escapeHtml(fi.desc || "");
+
+                        flowSvg +=
+                            '<g class="diagram-node-interactive" data-diag="' + index + '" data-item="' + j + '" data-title="' + fTitle + '" data-label="' + fSub + '" data-desc="' + fDesc + '">' +
+                            '<rect x="' + bx + '" y="22" width="' + boxW + '" height="96" rx="6" fill="var(--svg-node-bg)" stroke="var(--svg-node-stroke)" stroke-width="2"/>' +
+                            '<text x="' + (bx + boxW / 2) + '" y="56" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--svg-text)">' + fTitle + '</text>' +
+                            '<text x="' + (bx + boxW / 2) + '" y="80" text-anchor="middle" font-size="11" fill="var(--svg-muted)">' + fSub + '</text>' +
+                            '</g>';
+
+                        if (j < items.length - 1) {
+                            flowSvg +=
+                                '<line x1="' + (bx + boxW + 4) + '" y1="70" x2="' + (bx + boxW + gap - 6) + '" y2="70" stroke="var(--link-color)" stroke-width="2" marker-end="url(#arr-' + index + ')"/>';
+                        }
+                    }
+
+                    bodyHtml =
+                        '<div class="diagram-svg-wrap">' +
+                        '<svg viewBox="0 0 ' + fSvgW + ' 140" width="' + fSvgW + '" height="140" role="img" aria-label="' + title + '">' +
+                        flowSvg +
+                        '</svg></div>';
+
+                    if (items.length > 0) {
+                        detailText = '<strong>' + escapeHtml(items[0].title || "") + ' :</strong> ' + escapeHtml(items[0].desc || "Cliquez sur un bloc pour voir sa description.");
+                    }
+                } else if (type === "compare") {
+                    var colsHtml = "";
+                    for (var k = 0; k < items.length; k++) {
+                        var ci = items[k];
+                        colsHtml +=
+                            '<div class="compare-col">' +
+                            '<div class="compare-col-title">' + escapeHtml(ci.title || "Modèle") + '</div>' +
+                            (ci.principe ? '<div class="compare-row-item"><span class="compare-row-label">Principe</span>' + escapeHtml(ci.principe) + '</div>' : '') +
+                            (ci.forces ? '<div class="compare-row-item"><span class="compare-row-label">Atouts</span>' + escapeHtml(ci.forces) + '</div>' : '') +
+                            (ci.limites ? '<div class="compare-row-item"><span class="compare-row-label">Limites</span>' + escapeHtml(ci.limites) + '</div>' : '') +
+                            '</div>';
+                    }
+                    bodyHtml = '<div class="compare-grid">' + colsHtml + '</div>';
+                }
+
+                var editBtnHtml = forExport
+                    ? ""
+                    : '<button type="button" class="diagram-edit-btn" data-edit-diag="' + index + '">✎ Modifier</button>';
+
+                var tooltipHtml = (type !== "compare" && detailText)
+                    ? '<div class="diagram-tooltip-box" data-diag-tip="' + index + '">' + detailText + '</div>'
+                    : "";
+
+                return (
+                    '<div class="diagram-card">' +
+                    '<div class="diagram-card-header">' +
+                    '<div class="diagram-card-title">' + title + '</div>' +
+                    editBtnHtml +
+                    '</div>' +
+                    bodyHtml +
+                    tooltipHtml +
+                    '</div>'
+                );
+            }
+
+            /* =========================================================
+               PARSEUR MARKDOWN ENCYCLOPÉDIQUE (SANS LIBRAIRIE)
+               ========================================================= */
+            function parseInline(text) {
+                var s = escapeHtml(text);
+                // Liens [texte](url)
+                s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, url) {
+                    var safeUrl = url.replace(/"/g, "");
+                    if (!/^(https?:\/\/|#|\/)/i.test(safeUrl)) safeUrl = "#";
+                    return '<a href="' + safeUrl + '" target="_blank" rel="noopener">' + label + '</a>';
+                });
+                // Code inline
+                s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+                // Gras et italique
+                s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+                s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+                return s;
+            }
+
+            function parseMarkdown(mdText, forExport) {
+                var diagrams = [];
+                var toc = [];
+                var working = mdText.replace(/\r\n/g, "\n");
+
+                // 1. Extraire les blocs ```diagram ... ```
+                working = working.replace(/```diagram\s*\n([\s\S]*?)```/g, function (match, jsonRaw) {
+                    var idx = diagrams.length;
+                    try {
+                        var parsed = JSON.parse(jsonRaw.trim());
+                        diagrams.push({ ok: true, data: parsed, raw: match });
+                    } catch (err) {
+                        diagrams.push({ ok: false, error: err.message, raw: match });
+                    }
+                    return "\n@@DIAGRAM_" + idx + "@@\n";
+                });
+
+                // 2. Extraire le bloc :::infobox ... :::
+                var infoboxHtml = "";
+                working = working.replace(/:::infobox\s*\n([\s\S]*?):::/g, function (_, content) {
+                    var rows = content.trim().split("\n");
+                    var title = "Fiche récapitulative";
+                    var rowsHtml = "";
+                    for (var i = 0; i < rows.length; i++) {
+                        var line = rows[i].trim();
+                        if (!line) continue;
+                        var sep = line.indexOf("|");
+                        if (sep !== -1) {
+                            var key = line.slice(0, sep).trim();
+                            var val = line.slice(sep + 1).trim();
+                            if (key.toLowerCase() === "titre") {
+                                title = val;
+                            } else {
+                                rowsHtml +=
+                                    '<div class="wiki-infobox-row">' +
+                                    '<div class="wiki-infobox-key">' + escapeHtml(key) + '</div>' +
+                                    '<div>' + parseInline(val) + '</div>' +
+                                    '</div>';
+                            }
+                        }
+                    }
+                    infoboxHtml =
+                        '<aside class="wiki-infobox">' +
+                        '<div class="wiki-infobox-header">' + escapeHtml(title) + '</div>' +
+                        rowsHtml +
+                        '</aside>';
+                    return "\n@@INFOBOX@@\n";
+                });
+
+                var lines = working.split("\n");
+                var htmlParts = [];
+                var inUl = false;
+                var inOl = false;
+                var inTable = false;
+                var tableRows = [];
+
+                function closeLists() {
+                    if (inUl) { htmlParts.push("</ul>"); inUl = false; }
+                    if (inOl) { htmlParts.push("</ol>"); inOl = false; }
+                }
+
+                function flushTable() {
+                    if (!inTable) return;
+                    var out = '<div class="wiki-table-wrap"><table class="wiki-table">';
+                    for (var r = 0; r < tableRows.length; r++) {
+                        var cells = tableRows[r].split("|").map(function (c) { return c.trim(); }).filter(function (c, i, arr) {
+                            return !(i === 0 && c === "") && !(i === arr.length - 1 && c === "");
+                        });
+                        if (r === 1 && cells.every(function (c) { return /^[-:]+$/.test(c); })) {
+                            continue;
+                        }
+                        var tag = (r === 0) ? "th" : "td";
+                        out += "<tr>" + cells.map(function (c) {
+                            return "<" + tag + ">" + parseInline(c) + "</" + tag + ">";
+                        }).join("") + "</tr>";
+                    }
+                    out += "</table></div>";
+                    htmlParts.push(out);
+                    inTable = false;
+                    tableRows = [];
+                }
+
+                var hasTitle = false;
+
+                for (var i = 0; i < lines.length; i++) {
+                    var rawLine = lines[i];
+                    var trimmed = rawLine.trim();
+
+                    if (!trimmed) {
+                        closeLists();
+                        flushTable();
+                        continue;
+                    }
+
+                    // Placeholder Infobox
+                    if (trimmed === "@@INFOBOX@@") {
+                        closeLists();
+                        flushTable();
+                        htmlParts.push(infoboxHtml);
+                        continue;
+                    }
+
+                    // Placeholder Diagramme
+                    var diagMatch = trimmed.match(/^@@DIAGRAM_(\d+)@@$/);
+                    if (diagMatch) {
+                        closeLists();
+                        flushTable();
+                        var dIdx = parseInt(diagMatch[1], 10);
+                        var dObj = diagrams[dIdx];
+                        if (dObj.ok) {
+                            htmlParts.push(renderDiagramCardHtml(dObj.data, dIdx, forExport));
+                        } else {
+                            htmlParts.push('<div class="diagram-error">Erreur de syntaxe JSON dans le diagramme : ' + escapeHtml(dObj.error) + '</div>');
+                        }
+                        continue;
+                    }
+
+                    // Tableau Markdown
+                    if (trimmed.indexOf("|") !== -1 && (trimmed.startsWith("|") || lines[i + 1] && lines[i + 1].indexOf("---") !== -1)) {
+                        closeLists();
+                        inTable = true;
+                        tableRows.push(trimmed);
+                        continue;
+                    } else if (inTable) {
+                        flushTable();
+                    }
+
+                    // Séparateur horizontal
+                    if (/^---+$/.test(trimmed)) {
+                        closeLists();
+                        htmlParts.push("<hr>");
+                        continue;
+                    }
+
+                    // Titres
+                    var hMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+                    if (hMatch) {
+                        closeLists();
+                        var level = hMatch[1].length;
+                        var hText = hMatch[2].trim();
+                        var id = slugify(hText);
+                        if (level === 1 && !hasTitle) {
+                            hasTitle = true;
+                            htmlParts.push('<h1 id="' + id + '">' + parseInline(hText) + '</h1>');
+                            htmlParts.push('<div class="wiki-tagline">Un article de Internet Encyclopedia</div>');
+                            htmlParts.push("@@TOC@@");
+                        } else {
+                            if (level === 2 || level === 3) {
+                                toc.push({ level: level, text: hText, id: id });
+                            }
+                            htmlParts.push('<h' + level + ' id="' + id + '">' + parseInline(hText) + '</h' + level + '>');
+                        }
+                        continue;
+                    }
+
+                    // Citation
+                    if (trimmed.startsWith(">")) {
+                        closeLists();
+                        htmlParts.push("<blockquote>" + parseInline(trimmed.replace(/^>\s?/, "")) + "</blockquote>");
+                        continue;
+                    }
+
+                    // Liste à puces
+                    if (/^[-*]\s+/.test(trimmed)) {
+                        if (inOl) { htmlParts.push("</ol>"); inOl = false; }
+                        if (!inUl) { htmlParts.push("<ul>"); inUl = true; }
+                        htmlParts.push("<li>" + parseInline(trimmed.replace(/^[-*]\s+/, "")) + "</li>");
+                        continue;
+                    }
+
+                    // Liste numérotée
+                    if (/^\d+\.\s+/.test(trimmed)) {
+                        if (inUl) { htmlParts.push("</ul>"); inUl = false; }
+                        if (!inOl) { htmlParts.push("<ol>"); inOl = true; }
+                        htmlParts.push("<li>" + parseInline(trimmed.replace(/^\d+\.\s+/, "")) + "</li>");
+                        continue;
+                    }
+
+                    // Paragraphe
+                    closeLists();
+                    htmlParts.push("<p>" + parseInline(trimmed) + "</p>");
+                }
+
+                closeLists();
+                flushTable();
+
+                // Générer le sommaire
+                var tocHtml = "";
+                if (toc.length > 0) {
+                    tocHtml = '<nav class="wiki-toc" aria-label="Sommaire"><div class="wiki-toc-title">Sommaire</div><ul>';
+                    for (var t = 0; t < toc.length; t++) {
+                        tocHtml += '<li class="toc-lvl-' + toc[t].level + '"><a href="#' + toc[t].id + '">' + escapeHtml(toc[t].text) + '</a></li>';
+                    }
+                    tocHtml += "</ul></nav>";
+                }
+
+                var finalHtml = htmlParts.join("\n").replace("@@TOC@@", tocHtml);
+                return { html: finalHtml, diagrams: diagrams };
+            }
+
+            /* =========================================================
+               MISE À JOUR DE L'APERÇU
+               ========================================================= */
+            function renderPreview() {
+                var parsed = parseMarkdown(state.markdown, false);
+                state.diagrams = parsed.diagrams;
+                previewSheet.innerHTML = parsed.html;
+                updateWordCount();
+                bindPreviewInteractions(previewSheet);
+            }
+
+            function bindPreviewInteractions(root) {
+                // Clic sur un élément SVG interactif (frise / flux)
+                var nodes = root.querySelectorAll(".diagram-node-interactive");
+                for (var i = 0; i < nodes.length; i++) {
+                    nodes[i].addEventListener("click", function () {
+                        var dIdx = this.getAttribute("data-diag");
+                        var title = this.getAttribute("data-title") || "";
+                        var label = this.getAttribute("data-label") || "";
+                        var desc = this.getAttribute("data-desc") || "";
+                        var tipBox = root.querySelector('[data-diag-tip="' + dIdx + '"]');
+                        if (tipBox) {
+                            var heading = label && title ? label + " — " + title : (title || label);
+                            tipBox.innerHTML = "<strong>" + escapeHtml(heading) + " :</strong> " + escapeHtml(desc);
+                        }
+                    });
+                }
+
+                // Bouton "Modifier" d'un diagramme
+                var editBtns = root.querySelectorAll("[data-edit-diag]");
+                for (var e = 0; e < editBtns.length; e++) {
+                    editBtns[e].addEventListener("click", function () {
+                        var idx = parseInt(this.getAttribute("data-edit-diag"), 10);
+                        openDiagramModal(idx);
+                    });
+                }
+            }
+
+            /* =========================================================
+               BARRE D'OUTILS MARKDOWN
+               ========================================================= */
+            function insertAtCursor(before, after, placeholder) {
+                var start = mdInput.selectionStart;
+                var end = mdInput.selectionEnd;
+                var selected = mdInput.value.slice(start, end) || placeholder || "";
+                var replacement = before + selected + after;
+                mdInput.value = mdInput.value.slice(0, start) + replacement + mdInput.value.slice(end);
+                mdInput.focus();
+                mdInput.selectionStart = start + before.length;
+                mdInput.selectionEnd = start + before.length + selected.length;
+                state.markdown = mdInput.value;
+                saveToStorage();
+                renderPreview();
+            }
+
+            var tbBtns = document.querySelectorAll("[data-md]");
+            for (var b = 0; b < tbBtns.length; b++) {
+                tbBtns[b].addEventListener("click", function () {
+                    var action = this.getAttribute("data-md");
+                    if (action === "h2") insertAtCursor("\n## ", "\n", "Nouveau titre");
+                    else if (action === "h3") insertAtCursor("\n### ", "\n", "Sous-titre");
+                    else if (action === "bold") insertAtCursor("**", "**", "texte en gras");
+                    else if (action === "italic") insertAtCursor("*", "*", "texte en italique");
+                    else if (action === "quote") insertAtCursor("\n> ", "\n", "Citation importante");
+                    else if (action === "ul") insertAtCursor("\n- ", "\n", "Élément de liste");
+                    else if (action === "ol") insertAtCursor("\n1. ", "\n", "Premier point");
+                    else if (action === "link") insertAtCursor("[", "](https://exemple.org)", "texte du lien");
+                    else if (action === "table") insertAtCursor("\n| Colonne 1 | Colonne 2 |\n| --- | --- |\n| Valeur A | Valeur B |\n", "", "");
+                    else if (action === "infobox") insertAtCursor("\n:::infobox\nTitre | Sujet de l'article\nPériode | Date ou siècle\nType | Catégorie\nPoints clés | Élément 1, Élément 2\n:::\n", "", "");
+                });
+            }
+
+            /* =========================================================
+               CRÉATEUR VISUEL DE DIAGRAMMES SVG (MODALE)
+               ========================================================= */
+            function defaultDiagram(type) {
+                if (type === "timeline") {
+                    return {
+                        type: "timeline",
+                        title: "Frise chronologique",
+                        items: [
+                            { label: "1789", title: "Début", desc: "Description de la première étape." },
+                            { label: "1945", title: "Évolution", desc: "Description de la deuxième étape." },
+                            { label: "2026", title: "Aujourd'hui", desc: "Description de la situation actuelle." }
+                        ]
+                    };
+                } else if (type === "flow") {
+                    return {
+                        type: "flow",
+                        title: "Schéma de fonctionnement",
+                        items: [
+                            { title: "Étape 1", subtitle: "Acteur / Rôle", desc: "Détails de la première composante." },
+                            { title: "Étape 2", subtitle: "Acteur / Rôle", desc: "Détails de la deuxième composante." },
+                            { title: "Étape 3", subtitle: "Acteur / Rôle", desc: "Détails de la troisième composante." }
+                        ]
+                    };
+                } else {
+                    return {
+                        type: "compare",
+                        title: "Tableau comparatif",
+                        items: [
+                            { title: "Option A", principe: "Principe A", forces: "Atout principal A", limites: "Limite A" },
+                            { title: "Option B", principe: "Principe B", forces: "Atout principal B", limites: "Limite B" }
+                        ]
+                    };
+                }
+            }
+
+            function openDiagramModal(editIndex) {
+                if (typeof editIndex === "number" && editIndex >= 0 && state.diagrams[editIndex] && state.diagrams[editIndex].ok) {
+                    state.editingDiagramIndex = editIndex;
+                    state.draftDiagram = JSON.parse(JSON.stringify(state.diagrams[editIndex].data));
+                    btnSaveDiag.textContent = "Mettre à jour le diagramme";
+                } else {
+                    state.editingDiagramIndex = -1;
+                    state.draftDiagram = defaultDiagram("timeline");
+                    btnSaveDiag.textContent = "Insérer dans l'article";
+                }
+
+                diagTypeEl.value = state.draftDiagram.type || "timeline";
+                diagTitleEl.value = state.draftDiagram.title || "";
+                renderDiagramBuilderFields();
+                renderDiagramBuilderPreview();
+                modal.classList.add("open");
+            }
+
+            function closeDiagramModal() {
+                modal.classList.remove("open");
+            }
+
+            function renderDiagramBuilderPreview() {
+                diagLivePreview.innerHTML = renderDiagramCardHtml(state.draftDiagram, 999, true);
+                bindPreviewInteractions(diagLivePreview);
+            }
+
+            function renderDiagramBuilderFields() {
+                var d = state.draftDiagram;
+                var html = "";
+                for (var i = 0; i < d.items.length; i++) {
+                    var it = d.items[i];
+                    html += '<div class="item-card">';
+                    html += '<div class="item-card-head"><span>Élément ' + (i + 1) + '</span>';
+                    if (d.items.length > 1) {
+                        html += '<button type="button" class="btn-remove" data-remove-idx="' + i + '">Supprimer</button>';
+                    }
+                    html += '</div>';
+
+                    if (d.type === "timeline") {
+                        html +=
+                            '<div class="field-group"><label class="field-label">Année / Date</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="label" value="' + escapeHtml(it.label || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Titre court</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="title" value="' + escapeHtml(it.title || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Description (au clic)</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="desc" value="' + escapeHtml(it.desc || "") + '"></div>';
+                    } else if (d.type === "flow") {
+                        html +=
+                            '<div class="field-group"><label class="field-label">Nom de la boîte</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="title" value="' + escapeHtml(it.title || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Sous-titre / Rôle</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="subtitle" value="' + escapeHtml(it.subtitle || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Description (au clic)</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="desc" value="' + escapeHtml(it.desc || "") + '"></div>';
+                    } else {
+                        html +=
+                            '<div class="field-group"><label class="field-label">Titre de la colonne</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="title" value="' + escapeHtml(it.title || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Principe</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="principe" value="' + escapeHtml(it.principe || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Atouts</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="forces" value="' + escapeHtml(it.forces || "") + '"></div>' +
+                            '<div class="field-group"><label class="field-label">Limites</label>' +
+                            '<input class="field-input" data-idx="' + i + '" data-key="limites" value="' + escapeHtml(it.limites || "") + '"></div>';
+                    }
+                    html += '</div>';
+                }
+                diagFieldsContainer.innerHTML = html;
+
+                // Liaison des inputs
+                var inputs = diagFieldsContainer.querySelectorAll("input[data-key]");
+                for (var j = 0; j < inputs.length; j++) {
+                    inputs[j].addEventListener("input", function () {
+                        var idx = parseInt(this.getAttribute("data-idx"), 10);
+                        var key = this.getAttribute("data-key");
+                        state.draftDiagram.items[idx][key] = this.value;
+                        renderDiagramBuilderPreview();
+                    });
+                }
+
+                // Suppression
+                var remBtns = diagFieldsContainer.querySelectorAll("[data-remove-idx]");
+                for (var r = 0; r < remBtns.length; r++) {
+                    remBtns[r].addEventListener("click", function () {
+                        var idx = parseInt(this.getAttribute("data-remove-idx"), 10);
+                        state.draftDiagram.items.splice(idx, 1);
+                        renderDiagramBuilderFields();
+                        renderDiagramBuilderPreview();
+                    });
+                }
+            }
+
+            document.getElementById("btnOpenDiagram").addEventListener("click", function () {
+                openDiagramModal(-1);
+            });
+            document.getElementById("btnCloseModal").addEventListener("click", closeDiagramModal);
+            document.getElementById("btnCancelDiag").addEventListener("click", closeDiagramModal);
+
+            diagTypeEl.addEventListener("change", function () {
+                state.draftDiagram = defaultDiagram(this.value);
+                diagTitleEl.value = state.draftDiagram.title;
+                renderDiagramBuilderFields();
+                renderDiagramBuilderPreview();
+            });
+
+            diagTitleEl.addEventListener("input", function () {
+                state.draftDiagram.title = this.value;
+                renderDiagramBuilderPreview();
+            });
+
+            document.getElementById("btnAddDiagItem").addEventListener("click", function () {
+                var t = state.draftDiagram.type;
+                if (t === "timeline") state.draftDiagram.items.push({ label: "Date", title: "Nouvelle étape", desc: "Description." });
+                else if (t === "flow") state.draftDiagram.items.push({ title: "Nouveau bloc", subtitle: "Rôle", desc: "Description." });
+                else state.draftDiagram.items.push({ title: "Nouveau modèle", principe: "", forces: "", limites: "" });
+                renderDiagramBuilderFields();
+                renderDiagramBuilderPreview();
+            });
+
+            btnSaveDiag.addEventListener("click", function () {
+                var block = "```diagram\n" + JSON.stringify(state.draftDiagram, null, 2) + "\n```";
+                if (state.editingDiagramIndex >= 0 && state.diagrams[state.editingDiagramIndex]) {
+                    var oldRaw = state.diagrams[state.editingDiagramIndex].raw;
+                    mdInput.value = mdInput.value.replace(oldRaw, block);
+                    state.markdown = mdInput.value;
+                    saveToStorage();
+                    renderPreview();
+                    showToast("Diagramme mis à jour !");
+                } else {
+                    insertAtCursor("\n" + block + "\n", "", "");
+                    showToast("Diagramme inséré dans l'article !");
+                }
+                closeDiagramModal();
+            });
+
+            /* =========================================================
+               MODES, THÈMES & ACTIONS D'EN-TÊTE
+               ========================================================= */
+            var modeBtns = document.querySelectorAll("[data-mode]");
+            for (var m = 0; m < modeBtns.length; m++) {
+                modeBtns[m].addEventListener("click", function () {
+                    var mode = this.getAttribute("data-mode");
+                    state.mode = mode;
+                    workspace.className = "workspace mode-" + mode;
+                    for (var k = 0; k < modeBtns.length; k++) {
+                        modeBtns[k].classList.toggle("active", modeBtns[k].getAttribute("data-mode") === mode);
+                    }
+                });
+            }
+
+            var themeBtns = document.querySelectorAll("[data-theme-btn]");
+            function applyTheme(theme) {
+                state.theme = theme;
+                document.documentElement.setAttribute("data-theme", theme);
+                for (var k = 0; k < themeBtns.length; k++) {
+                    themeBtns[k].classList.toggle("active", themeBtns[k].getAttribute("data-theme-btn") === theme);
+                }
+                try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+            }
+            for (var tb = 0; tb < themeBtns.length; tb++) {
+                themeBtns[tb].addEventListener("click", function () {
+                    applyTheme(this.getAttribute("data-theme-btn"));
+                });
+            }
+
+            document.getElementById("btnNewArticle").addEventListener("click", function () {
+                state.markdown = "# Nouvel article\n\n:::infobox\nTitre | Nouvel article\nCatégorie | Encyclopédie\n:::\n\nRédigez votre introduction ici.\n\n## Première section\n\nUtilisez le bouton **+ Insérer un diagramme** pour ajouter un schéma explicatif.\n";
+                mdInput.value = state.markdown;
+                saveToStorage();
+                renderPreview();
+                showToast("Nouvel article créé");
+            });
+
+            document.getElementById("btnLoadDemo").addEventListener("click", function () {
+                state.markdown = DEMO_MARKDOWN;
+                mdInput.value = state.markdown;
+                saveToStorage();
+                renderPreview();
+                showToast("Guide des diagrammes chargé");
+            });
+
+            function downloadFile(filename, content, mimeType) {
+                var blob = new Blob([content], { type: mimeType });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            document.getElementById("btnExportMd").addEventListener("click", function () {
+                downloadFile("article-encyclopedia.md", state.markdown, "text/markdown;charset=utf-8");
+                showToast("Fichier .md exporté");
+            });
+
+            /* Importation de fichiers .html / .md / .txt */
+            document.getElementById("btnImportFile").addEventListener("click", function () {
+                importFileInput.value = "";
+                importFileInput.click();
+            });
+
+            importFileInput.addEventListener("change", function (event) {
+                var file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var content = String(e.target.result || "");
+                    var lowerName = file.name.toLowerCase();
+
+                    if (lowerName.endsWith(".html") || lowerName.endsWith(".htm")) {
+                        try {
+                            var parser = new DOMParser();
+                            var doc = parser.parseFromString(content, "text/html");
+                            var sourceTag = doc.getElementById("ie-source-md");
+                            if (!sourceTag) {
+                                showToast("Ce fichier HTML ne contient pas de source Markdown exportée depuis Internet Encyclopedia.");
+                                return;
+                            }
+                            var extractedMd = (sourceTag.textContent || "").replace(/<\\\/script>/gi, "<\/script>");
+                            if (!extractedMd.trim()) {
+                                showToast("La source Markdown intégrée dans ce fichier HTML est vide.");
+                                return;
+                            }
+                            state.markdown = extractedMd;
+                            mdInput.value = state.markdown;
+                            saveToStorage();
+                            renderPreview();
+                            showToast("Article HTML importé avec succès !");
+                        } catch (err) {
+                            showToast("Erreur lors de la lecture du fichier HTML.");
+                        }
+                    } else {
+                        state.markdown = content;
+                        mdInput.value = state.markdown;
+                        saveToStorage();
+                        renderPreview();
+                        showToast("Fichier Markdown importé avec succès !");
+                    }
+                };
+                reader.onerror = function () {
+                    showToast("Impossible de lire le fichier sélectionné.");
+                };
+                reader.readAsText(file, "UTF-8");
+            });
+
+            document.getElementById("btnExportHtml").addEventListener("click", function () {
+                var parsed = parseMarkdown(state.markdown, true);
+                var titleMatch = state.markdown.match(/^#\s+(.+)$/m);
+                var articleTitle = titleMatch ? titleMatch[1].trim() : "Article";
+                var safeEmbeddedMd = state.markdown.replace(/<\/script>/gi, "<\\/script>");
+                var standalone =
+                    '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">' +
+                    '<title>' + escapeHtml(articleTitle) + ' — Internet Encyclopedia</title>' +
+                    '<style>' +
+                    'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f8f9fa;color:#202122;line-height:1.65;margin:0;padding:24px;}' +
+                    '.wiki-sheet{max-width:960px;margin:0 auto;background:#fff;border:1px solid #eaecf0;border-radius:6px;padding:32px 38px;}' +
+                    'h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal;}' +
+                    'h1{font-size:2.1rem;margin:0 0 4px;}h2{font-size:1.5rem;border-bottom:1px solid #eaecf0;padding-bottom:4px;margin-top:26px;}' +
+                    'a{color:#3366cc;text-decoration:none;}a:hover{text-decoration:underline;}' +
+                    '.wiki-tagline{font-size:.86rem;color:#54595d;border-bottom:1px solid #a2a9b1;padding-bottom:8px;margin-bottom:16px;}' +
+                    '.wiki-toc{display:inline-block;background:#f8f9fa;border:1px solid #a2a9b1;border-radius:4px;padding:10px 16px;margin:10px 0 18px;font-size:.88rem;}' +
+                    '.wiki-toc-title{font-weight:bold;text-align:center;margin-bottom:6px;}.wiki-toc ul{list-style:none;margin:0;padding:0;}.toc-lvl-3{padding-left:14px;}' +
+                    '.wiki-infobox{float:right;width:280px;margin:0 0 16px 22px;background:#f8f9fa;border:1px solid #a2a9b1;border-radius:4px;font-size:.85rem;}' +
+                    '.wiki-infobox-header{background:#eaecf0;text-align:center;font-weight:bold;padding:8px;border-bottom:1px solid #a2a9b1;font-family:Georgia,serif;}' +
+                    '.wiki-infobox-row{display:grid;grid-template-columns:100px 1fr;gap:8px;padding:6px 10px;border-bottom:1px solid #eaecf0;}.wiki-infobox-key{font-weight:bold;color:#54595d;}' +
+                    'blockquote{border-left:4px solid #3366cc;background:#eaf3ff;padding:10px 16px;margin:14px 0;font-style:italic;}' +
+                    '.diagram-card{background:#f8f9fa;border:1px solid #a2a9b1;border-radius:6px;padding:14px;margin:18px 0;clear:both;}' +
+                    '.diagram-card-title{font-family:Georgia,serif;font-weight:bold;margin-bottom:8px;}.diagram-svg-wrap{overflow-x:auto;}' +
+                    '.diagram-tooltip-box{margin-top:8px;background:#fff;border:1px solid #3366cc;border-radius:4px;padding:8px 12px;font-size:.88rem;}' +
+                    '.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;}.compare-col{background:#fff;border:1px solid #a2a9b1;border-top:4px solid #3366cc;border-radius:5px;padding:12px;}' +
+                    '.compare-col-title{font-family:Georgia,serif;font-weight:bold;margin-bottom:6px;}.compare-row-item{border-top:1px solid #eaecf0;padding:5px 0;font-size:.85rem;}.compare-row-label{font-size:.72rem;color:#54595d;font-weight:bold;text-transform:uppercase;display:block;}' +
+                    'table.wiki-table{width:100%;border-collapse:collapse;margin:14px 0;}table.wiki-table th,table.wiki-table td{border:1px solid #a2a9b1;padding:8px 10px;text-align:left;}table.wiki-table th{background:#eaecf0;}' +
+                    '</style></head><body><article class="wiki-sheet">' + parsed.html + '</article>' +
+                    '<script type="text/markdown" id="ie-source-md" data-title="' + escapeHtml(articleTitle) + '">' + safeEmbeddedMd + '<\/script>' +
+                    '<script>document.querySelectorAll(".diagram-node-interactive").forEach(function(n){n.style.cursor="pointer";n.addEventListener("click",function(){var d=this.getAttribute("data-diag"),t=this.getAttribute("data-title")||"",l=this.getAttribute("data-label")||"",c=this.getAttribute("data-desc")||"",box=document.querySelector("[data-diag-tip=\\""+d+"\\"]");if(box){box.innerHTML="<strong>"+(l&&t?l+" — "+t:(t||l))+" :</strong> "+c;}});});<\/script>' +
+                    '</body></html>';
+                downloadFile("article-encyclopedia.html", standalone, "text/html;charset=utf-8");
+                showToast("Page HTML autonome exportée !");
+            });
+
+            /* =========================================================
+               REDIMENSIONNEMENT DES PANNEAUX (SPLIT-RESIZER)
+               ========================================================= */
+            var isResizing = false;
+
+            function applySplitRatio(percent) {
+                var clamped = Math.max(20, Math.min(80, percent));
+                editorPane.style.width = clamped + "%";
+                return clamped;
+            }
+
+            function startResize(e) {
+                if (state.mode !== "split") return;
+                isResizing = true;
+                splitResizer.classList.add("dragging");
+                document.body.classList.add("is-resizing");
+                if (e.cancelable) e.preventDefault();
+            }
+
+            function handleResizeMove(e) {
+                if (!isResizing) return;
+                var clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+                var rect = workspace.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                var percent = ((clientX - rect.left) / rect.width) * 100;
+                var clamped = applySplitRatio(percent);
+                try {
+                    localStorage.setItem(SPLIT_KEY, String(Math.round(clamped * 10) / 10));
+                } catch (err) {}
+            }
+
+            function stopResize() {
+                if (!isResizing) return;
+                isResizing = false;
+                splitResizer.classList.remove("dragging");
+                document.body.classList.remove("is-resizing");
+            }
+
+            splitResizer.addEventListener("mousedown", startResize);
+            splitResizer.addEventListener("touchstart", startResize, { passive: false });
+            window.addEventListener("mousemove", handleResizeMove);
+            window.addEventListener("touchmove", handleResizeMove, { passive: true });
+            window.addEventListener("mouseup", stopResize);
+            window.addEventListener("touchend", stopResize);
+
+            /* =========================================================
+               INITIALISATION
+               ========================================================= */
+            var inputTimer = null;
+            mdInput.addEventListener("input", function () {
+                state.markdown = mdInput.value;
+                saveStatusEl.textContent = "Modification…";
+                clearTimeout(inputTimer);
+                inputTimer = setTimeout(function () {
+                    saveToStorage();
+                    renderPreview();
+                }, 120);
+            });
+
+            try {
+                var savedMd = localStorage.getItem(STORAGE_KEY);
+                if (savedMd && savedMd.trim()) {
+                    state.markdown = savedMd;
+                }
+                var savedTheme = localStorage.getItem(THEME_KEY);
+                if (savedTheme === "light" || savedTheme === "sepia" || savedTheme === "dark") {
+                    applyTheme(savedTheme);
+                }
+                var savedSplit = parseFloat(localStorage.getItem(SPLIT_KEY));
+                if (!isNaN(savedSplit)) {
+                    applySplitRatio(savedSplit);
+                }
+            } catch (e) {}
+
+            mdInput.value = state.markdown;
+            renderPreview();
+        })();
+    </script>
+</body>
+</html>
